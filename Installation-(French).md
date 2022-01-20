@@ -12,6 +12,19 @@ Une fois que vous avez fait cela, vous devez mettre en ligne le contenu du dossi
 
 # Installation du code
 
+1. Dans `app/Http/Controllers/Api/Client/ClientController.php` sous :
+```php
+public function permissions()
+    {
+        return [
+            'object' => 'system_permissions',
+            'attributes' => [
+                'permissions' => Permission::permissions(),
+            ],
+        ];
+    }
+```
+ajoutez le code contenu dans le fichier `API-Calls.php`
 
 
 # Étapes de la post-installation
