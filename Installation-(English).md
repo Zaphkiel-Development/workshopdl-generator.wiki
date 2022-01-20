@@ -14,6 +14,17 @@ Once you have done this, you need to upload the contents of the **Resource-Files
 
 1. In `app/Http/Controllers/Api/Client/ClientController.php` below :
 ```php
+use Pterodactyl\Http\Requests\Api\Client\GetServersRequest;
+```
+add :
+```php
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
+```
+and below :
+```php
 public function permissions()
     {
         return [
