@@ -26,6 +26,80 @@ public function permissions()
 ```
 ajoutez le code contenu dans le fichier `API-Calls.php`
 
+2. Dans `app/Models/Permission.php` en dessous de :
+```php
+'file' => [
+    'description' => 'Permissions that control a user\'s ability to modify the filesystem for this server.',
+    'keys' => [
+        'create' => 'Allows a user to create additional files and folders via the Panel or direct upload.',
+        'read' => 'Allows a user to view the contents of a directory, but not view the contents of or download files.',
+        'read-content' => 'Allows a user to view the contents of a given file. This will also allow the user to download files.',
+        'update' => 'Allows a user to update the contents of an existing file or directory.',
+        'delete' => 'Allows a user to delete files or directories.',
+        'archive' => 'Allows a user to archive the contents of a directory as well as decompress existing archives on the system.',
+        'sftp' => 'Allows a user to connect to SFTP and manage server files using the other assigned file permissions.',
+    ],
+],
+```
+ajoutez : 
+```php
+'workshop-generator' => [
+    'description' => 'Permissions that control a user\'s ability to use the Workshop Generator. FILE CATEGORY PERMISSIONS REQUIRED!',
+    'keys' => [
+        'use' => 'Allows a user to view the Workshop Generator tab and use the tool.',
+    ],
+],
+```
+
+3. Dans `routes/api-client.php` dessous :
+```php
+Route::get('/permissions', 'ClientController@permissions');
+```
+
+ajoutez :
+```php
+Route::post('/steamCollection/{collectionID}', 'ClientController@steamCollection');
+Route::post('/steamCollectionItem', 'ClientController@steamCollectionItem');
+```
+
+4. Dans `resources/scripts/routers/ServerRouter.tsx` sous :
+```js
+import ServerErrorSvg from '@/assets/images/server_error.svg';
+```
+ajoutez :
+```js
+import WorkshopContainer from '@/components/server/workshop/WorkshopContainer'
+```
+ensuite, sous :
+```js
+<Can action={['settings.*', 'file.sftp']} matchAny>
+    <NavLink to={`${match.url}/settings`}>Settings</NavLink>
+</Can>
+```
+ajoutez :
+```js
+<Can action={'workshop-generator.*'} matchAny>
+    <NavLink to={`${match.url}/workshop`}>Workshop Generator</NavLink>
+</Can>
+```
+pour finir, sous :
+```js
+<Route path={`${match.path}/network`} exact>
+    <RequireServerPermission permissions={'allocation.*'}>
+        <NetworkContainer />
+    </RequireServerPermission>
+</Route>
+```
+
+ajoutez :
+```js
+<Route path={`${match.path}/workshop`} exact>
+    <RequireServerPermission permissions={'workshop-generator.*'}>
+        <WorkshopContainer />
+    </RequireServerPermission>
+</Route>
+```
+
 
 # Étapes de la post-installation
 ## Installer les dépendances
