@@ -14,6 +14,17 @@ Une fois que vous avez fait cela, vous devez mettre en ligne le contenu du dossi
 
 1. Dans `app/Http/Controllers/Api/Client/ClientController.php` sous :
 ```php
+use Pterodactyl\Http\Requests\Api\Client\GetServersRequest;
+```
+ajoutez :
+```php
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
+```
+ensuite, sous :
+```php
 public function permissions()
     {
         return [
