@@ -128,4 +128,6 @@ La commande suivante compilera le Panel avec vos changements.
 ```bash
 yarn build:production
 chown -R www-data:www-data *
+
+php artisan optimize
 ```
