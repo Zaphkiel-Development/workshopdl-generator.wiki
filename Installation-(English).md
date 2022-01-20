@@ -24,7 +24,7 @@ public function permissions()
         ];
     }
 ```
-add the code contained in the file `API-Calls.php`
+**add the code contained in the file `API-Calls.php`**
 
 2. In `app/Models/Permission.php` below :
 ```php
