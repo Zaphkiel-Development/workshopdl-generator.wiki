@@ -12,7 +12,20 @@ Une fois que vous avez fait cela, vous devez mettre en ligne le contenu du dossi
 
 # Installation du code
 
-1. Dans `app/Http/Controllers/Api/Client/ClientController.php` sous :
+1. Dans `/app/Transformers/Api/Client/ServerTransformer.php` sous `'node' => $server->node->name,` ajoutez:
+```php
+'egg_id' => $server->egg_id, 
+```
+2. Dans `resources/scripts/api/server/getServer.ts` sous `node: string;` ajoutez: 
+```js
+eggId: number;
+```
+3. Dans le même fichier, sous `node: data.node,` ajoutez:
+```js
+eggId: data.egg_id,
+```
+
+4. Dans `app/Http/Controllers/Api/Client/ClientController.php` sous :
 ```php
 use Pterodactyl\Http\Requests\Api\Client\GetServersRequest;
 ```
@@ -37,7 +50,7 @@ public function permissions()
 ```
 ajoutez le code contenu dans le fichier `API-Calls.php`
 
-2. Dans `app/Models/Permission.php` en dessous de :
+5. Dans `app/Models/Permission.php` en dessous de :
 ```php
 'file' => [
     'description' => 'Permissions that control a user\'s ability to modify the filesystem for this server.',
@@ -62,7 +75,7 @@ ajoutez :
 ],
 ```
 
-3. Dans `routes/api-client.php` dessous :
+6. Dans `routes/api-client.php` dessous :
 ```php
 Route::get('/permissions', 'ClientController@permissions');
 ```
@@ -73,7 +86,17 @@ Route::post('/steamCollection/{collectionID}', 'ClientController@steamCollection
 Route::post('/steamCollectionItem', 'ClientController@steamCollectionItem');
 ```
 
-4. Dans `resources/scripts/routers/ServerRouter.tsx` sous :
+puis dessous :
+```php
+Route::post('/power', 'Servers\PowerController@index');
+```
+
+ajoutez :
+```php
+Route::put('/unturnedUpdate', 'Servers\CollectionController@unturnedUpdateCollection');
+```
+
+7. Dans `resources/scripts/routers/ServerRouter.tsx` sous :
 ```js
 import ServerErrorSvg from '@/assets/images/server_error.svg';
 ```
@@ -81,6 +104,21 @@ ajoutez :
 ```js
 import WorkshopContainer from '@/components/server/workshop/WorkshopContainer'
 ```
+
+ensuite, sous :
+```js
+const clearServerState = ServerContext.useStoreActions(actions => actions.clearServerState);
+```
+
+ajoutez :
+```js
+const eggId = ServerContext.useStoreState((state) => state.server.data?.eggId)
+
+// DON'T FORGET TO EDIT THESE VALUES !
+var authorizedEggs = [15, 9]
+```
+**Pensez à modifier ces valeurs par les EggID de Garry's Mod et Unturned**
+
 ensuite, sous :
 ```js
 <Can action={['settings.*', 'file.sftp']} matchAny>
@@ -89,9 +127,11 @@ ensuite, sous :
 ```
 ajoutez :
 ```js
-<Can action={'workshop-generator.*'} matchAny>
-    <NavLink to={`${match.url}/workshop`}>Workshop Generator</NavLink>
-</Can>
+{eggId && authorizedEggs.includes(eggId) &&
+    <Can action={'workshop-generator.*'} matchAny>
+        <NavLink to={`${match.url}/workshop`}>Workshop Generator</NavLink>
+    </Can>
+}
 ```
 pour finir, sous :
 ```js
@@ -104,13 +144,21 @@ pour finir, sous :
 
 ajoutez :
 ```js
-<Route path={`${match.path}/workshop`} exact>
-    <RequireServerPermission permissions={'workshop-generator.*'}>
-        <WorkshopContainer />
-    </RequireServerPermission>
-</Route>
+{eggId && authorizedEggs.includes(eggId) &&
+    <Route path={`${match.path}/workshop`} exact>
+        <RequireServerPermission permissions={'workshop-generator.*'}>
+            <WorkshopContainer />
+        </RequireServerPermission>
+    </Route>
+}
 ```
 
+8. Dans le fichier `resources/scripts/components/server/workshop/WorkshopContainer.tsx` modifiez les valeurs
+```js
+var garrysmodEgg = [9]
+var unturnedEgg = [15]
+```
+par vos EggID Garry's Mod ainsi que Unturned
 
 # Étapes de la post-installation
 ## Installer les dépendances
