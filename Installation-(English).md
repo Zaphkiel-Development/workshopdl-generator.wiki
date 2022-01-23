@@ -20,7 +20,7 @@ Once you have done this, you need to upload the contents of the **Resource-Files
 ```js
 eggId: number;
 ```
-3. In le même fichier, under `node: data.node,` add:
+3. In the same file, under `node: data.node,` add:
 ```js
 eggId: data.egg_id,
 ```
