@@ -10,9 +10,22 @@ wget https://raw.githubusercontent.com/pterodactyl/panel/develop/.eslintrc.yml
 
 Once you have done this, you need to upload the contents of the **Resource-Files** folder to your **pterodactyl** folder (_according to the name you have given it_).
 
-# Code installation
+# Installing the code
 
-1. In `app/Http/Controllers/Api/Client/ClientController.php` below :
+1. In `/app/Transformers/Api/Client/ServerTransformer.php` under `'node' => $server->node->name,` add:
+```php
+'egg_id' => $server->egg_id, 
+```
+2. In `resources/scripts/api/server/getServer.ts` under `node: string;` add: 
+```js
+eggId: number;
+```
+3. In le même fichier, under `node: data.node,` add:
+```js
+eggId: data.egg_id,
+```
+
+4. In `app/Http/Controllers/Api/Client/ClientController.php` under :
 ```php
 use Pterodactyl\Http\Requests\Api\Client\GetServersRequest;
 ```
@@ -23,7 +36,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 ```
-and below :
+then, under :
 ```php
 public function permissions()
     {
@@ -35,9 +48,9 @@ public function permissions()
         ];
     }
 ```
-**add the code contained in the file `API-Calls.php`**
+Add the code contained in the file `API-Calls.php`
 
-2. In `app/Models/Permission.php` below :
+5. In `app/Models/Permission.php` below :
 ```php
 'file' => [
     'description' => 'Permissions that control a user\'s ability to modify the filesystem for this server.',
@@ -62,7 +75,7 @@ add :
 ],
 ```
 
-3. In `routes/api-client.php` below :
+6. In `routes/api-client.php` under :
 ```php
 Route::get('/permissions', 'ClientController@permissions');
 ```
@@ -73,7 +86,17 @@ Route::post('/steamCollection/{collectionID}', 'ClientController@steamCollection
 Route::post('/steamCollectionItem', 'ClientController@steamCollectionItem');
 ```
 
-4. In `resources/scripts/routers/ServerRouter.tsx` below :
+then, under :
+```php
+Route::post('/power', 'Servers\PowerController@index');
+```
+
+add :
+```php
+Route::put('/unturnedUpdate', 'Servers\CollectionController@unturnedUpdateCollection');
+```
+
+7. In `resources/scripts/routers/ServerRouter.tsx` under :
 ```js
 import ServerErrorSvg from '@/assets/images/server_error.svg';
 ```
@@ -81,7 +104,22 @@ add :
 ```js
 import WorkshopContainer from '@/components/server/workshop/WorkshopContainer'
 ```
-then, below :
+
+then, under :
+```js
+const clearServerState = ServerContext.useStoreActions(actions => actions.clearServerState);
+```
+
+add :
+```js
+const eggId = ServerContext.useStoreState((state) => state.server.data?.eggId)
+
+// DON'T FORGET TO EDIT THESE VALUES !
+var authorizedEggs = [15, 9]
+```
+**Remember to modify these values with Garry's Mod and Unturned EggIDs**.
+
+then, under :
 ```js
 <Can action={['settings.*', 'file.sftp']} matchAny>
     <NavLink to={`${match.url}/settings`}>Settings</NavLink>
@@ -89,11 +127,13 @@ then, below :
 ```
 add :
 ```js
-<Can action={'workshop-generator.*'} matchAny>
-    <NavLink to={`${match.url}/workshop`}>Workshop Generator</NavLink>
-</Can>
+{eggId && authorizedEggs.includes(eggId) &&
+    <Can action={'workshop-generator.*'} matchAny>
+        <NavLink to={`${match.url}/workshop`}>Workshop Generator</NavLink>
+    </Can>
+}
 ```
-and finally, below :
+to finish, under :
 ```js
 <Route path={`${match.path}/network`} exact>
     <RequireServerPermission permissions={'allocation.*'}>
@@ -104,16 +144,24 @@ and finally, below :
 
 add :
 ```js
-<Route path={`${match.path}/workshop`} exact>
-    <RequireServerPermission permissions={'workshop-generator.*'}>
-        <WorkshopContainer />
-    </RequireServerPermission>
-</Route>
+{eggId && authorizedEggs.includes(eggId) &&
+    <Route path={`${match.path}/workshop`} exact>
+        <RequireServerPermission permissions={'workshop-generator.*'}>
+            <WorkshopContainer />
+        </RequireServerPermission>
+    </Route>
+}
 ```
 
+8. In the file `resources/scripts/components/server/workshop/WorkshopContainer.tsx` change the values :
+```js
+var garrysmodEgg = [9]
+var unturnedEgg = [15]
+```
+by your Garry's Mod and Unturned EggID(s)
 
 # Post-installation steps
-## Installing dependencies
+## Install dependencies
 The following commands will install the necessary dependencies for building the Panel assets.
 
 1. NodeJS 14 is required before installing the package manager.
