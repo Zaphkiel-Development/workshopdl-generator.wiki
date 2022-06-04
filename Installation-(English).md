@@ -74,7 +74,7 @@ add :
     ],
 ],
 ```
-
+## Pterodactyl 1.7.X and under
 6. In `routes/api-client.php` under :
 ```php
 Route::get('/permissions', 'ClientController@permissions');
@@ -95,6 +95,29 @@ add :
 ```php
 Route::put('/unturnedUpdate', 'Servers\CollectionController@unturnedUpdateCollection');
 ```
+
+## Pterodactyl 1.8.X and higher
+6. In `routes/api-client.php` under :
+```php
+Route::get('/permissions', [Client\ClientController::class, 'permissions']);
+```
+
+add :
+```php
+Route::post('/steamCollection/{collectionID}', [Client\ClientController::class, 'steamCollection']);
+Route::post('/steamCollectionItem', [Client\ClientController::class, 'steamCollectionItem']);
+```
+
+then, under :
+```php
+Route::post('/power', [Client\Servers\PowerController::class, 'index']);
+```
+
+add :
+```php
+Route::put('/unturnedUpdate', [Client\Servers\CollectionController::class, 'unturnedUpdateCollection']);
+```
+
 
 7. In `resources/scripts/routers/ServerRouter.tsx` under :
 ```js
