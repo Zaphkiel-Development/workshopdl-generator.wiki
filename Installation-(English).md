@@ -105,7 +105,7 @@ by your Garry's Mod and Unturned EggID(s)
 ## Install dependencies
 The following commands will install the necessary dependencies for building the Panel assets.
 
-8. NodeJS 14 is required before installing the package manager.
+8. NodeJS 16 is required before installing the package manager.
 ```bash
 # Ubuntu/Debian
 curl -sL https://deb.nodesource.com/setup_16.x | sudo -E bash -
