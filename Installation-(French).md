@@ -25,32 +25,7 @@ eggId: number;
 eggId: data.egg_id,
 ```
 
-4. Dans `app/Http/Controllers/Api/Client/ClientController.php` sous :
-```php
-use Pterodactyl\Http\Requests\Api\Client\GetServersRequest;
-```
-ajoutez :
-```php
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Log;
-```
-ensuite, sous :
-```php
-public function permissions()
-    {
-        return [
-            'object' => 'system_permissions',
-            'attributes' => [
-                'permissions' => Permission::permissions(),
-            ],
-        ];
-    }
-```
-ajoutez le code contenu dans le fichier `API-Calls.php`
-
-5. Dans `app/Models/Permission.php` en dessous de :
+4. Dans `app/Models/Permission.php` en dessous de :
 ```php
 'file' => [
     'description' => 'Permissions that control a user\'s ability to modify the filesystem for this server.',
@@ -75,54 +50,22 @@ ajoutez :
 ],
 ```
 
-## Pterodactyl 1.7.X et inférieur
-6. Dans `routes/api-client.php` sous :
-```php
-Route::get('/permissions', 'ClientController@permissions');
-```
-
-ajoutez :
-```php
-Route::post('/steamCollection/{collectionID}', 'ClientController@steamCollection');
-Route::post('/steamCollectionItem', 'ClientController@steamCollectionItem');
-```
-
-ensuite, sous:
-```php
-Route::post('/power', 'Servers\PowerController@index');
-```
-
-ajoutez :
-```php
-Route::put('/unturnedUpdate', 'Servers\CollectionController@unturnedUpdateCollection');
-```
-
-## Pterodactyl 1.8.X et supérieur
-6. Dans `routes/api-client.php` sous :
-```php
-Route::get('/permissions', [Client\ClientController::class, 'permissions']);
-```
-
-ajoutez :
-```php
-Route::post('/steamCollection/{collectionID}', [Client\ClientController::class, 'steamCollection']);
-Route::post('/steamCollectionItem', [Client\ClientController::class, 'steamCollectionItem']);
-```
-
-ensuite, sous :
+5. Dans `routes/api-client.php` sous :
 ```php
 Route::post('/power', [Client\Servers\PowerController::class, 'index']);
 ```
 
 ajoutez :
 ```php
+Route::post('/steamCollection', [Client\Servers\CollectionController::class, 'steamCollection']);
+Route::post('/steamCollectionItem', [Client\Servers\CollectionController::class, 'steamCollectionItem']);
 Route::put('/unturnedUpdate', [Client\Servers\CollectionController::class, 'unturnedUpdateCollection']);
 ```
 
 
-7. Dans `resources/scripts/routers/ServerRouter.tsx` sous :
+6. Dans `resources/scripts/routers/routes.ts` sous :
 ```js
-import ServerErrorSvg from '@/assets/images/server_error.svg';
+import ServerActivityLogContainer from '@/components/server/ServerActivityLogContainer';
 ```
 ajoutez :
 ```js
@@ -131,53 +74,27 @@ import WorkshopContainer from '@/components/server/workshop/WorkshopContainer'
 
 ensuite, sous :
 ```js
-const clearServerState = ServerContext.useStoreActions(actions => actions.clearServerState);
+{
+  path: '/settings',
+  permission: ['settings.*', 'file.sftp'],
+  name: 'Settings',
+  component: SettingsContainer,
+},
 ```
 
 ajoutez :
 ```js
-const eggId = ServerContext.useStoreState((state) => state.server.data?.eggId)
+{
+  path: '/workshop',
+  permission: 'workshop-generator.*',
+  name: 'Workshop Generator',
+  component: WorkshopContainer,
+  eggid: [15, 9],
+},
+```
+**N'oubliez pas de modifier ces valeurs avec les EggIDs de Garry's Mod et Unturned.**.
 
-// DON'T FORGET TO EDIT THESE VALUES !
-var authorizedEggs = [15, 9]
-```
-**Pensez à modifier ces valeurs par les EggID de Garry's Mod et Unturned**
-
-ensuite, sous :
-```js
-<Can action={['settings.*', 'file.sftp']} matchAny>
-    <NavLink to={`${match.url}/settings`}>Settings</NavLink>
-</Can>
-```
-ajoutez :
-```js
-{eggId && authorizedEggs.includes(eggId) &&
-    <Can action={'workshop-generator.*'} matchAny>
-        <NavLink to={`${match.url}/workshop`}>Workshop Generator</NavLink>
-    </Can>
-}
-```
-pour finir, sous :
-```js
-<Route path={`${match.path}/network`} exact>
-    <RequireServerPermission permissions={'allocation.*'}>
-        <NetworkContainer />
-    </RequireServerPermission>
-</Route>
-```
-
-ajoutez :
-```js
-{eggId && authorizedEggs.includes(eggId) &&
-    <Route path={`${match.path}/workshop`} exact>
-        <RequireServerPermission permissions={'workshop-generator.*'}>
-            <WorkshopContainer />
-        </RequireServerPermission>
-    </Route>
-}
-```
-
-8. Dans le fichier `resources/scripts/components/server/workshop/WorkshopContainer.tsx` modifiez les valeurs
+7. Dans le fichier `resources/scripts/components/server/workshop/WorkshopContainer.tsx` modifiez les valeurs
 ```js
 var garrysmodEgg = [9]
 var unturnedEgg = [15]
@@ -188,25 +105,25 @@ par vos EggID Garry's Mod ainsi que Unturned
 ## Installer les dépendances
 Les commandes suivantes installeront les dépendances nécessaires pour construire les actifs du Panel.
 
-1. NodeJS 14 est nécessaire avant d'installer le gestionnaire de paquets.
+8. NodeJS 16 est requis avant d'installer le gestionnaire de paquets.
 ```bash
 # Ubuntu/Debian
-curl -sL https://deb.nodesource.com/setup_14.x | sudo -E bash -
+curl -sL https://deb.nodesource.com/setup_16.x | sudo -E bash -
 apt install -y nodejs
 
 # CentOS
-curl -sL https://rpm.nodesource.com/setup_14.x | sudo -E bash -
+curl -sL https://rpm.nodesource.com/setup_16.x | sudo -E bash -
 sudo yum install -y nodejs yarn # CentOS 7
 sudo dnf install -y nodejs yarn # CentOS 8
 ```
-2. Installez le gestionnaire de paquets et ses paquets.
+9. Installez le gestionnaire de paquets et ses paquets.
 ```bash
 cd /var/www/pterodactyl
 npm i -g yarn
 yarn install
 ```
 
-## Compiler pour la production
+## Compilation pour la production
 La commande suivante compilera le Panel avec vos changements.
 ```bash
 yarn build:production
