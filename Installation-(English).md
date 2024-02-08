@@ -1,3 +1,5 @@
+**⚠️  Attention: Due to time constraints, I am no longer able to provide regular updates or technical support for my addons. They remain available for purchase, but please be aware that they are provided as-is, with no guarantee of future compatibility or technical assistance. Thank you for your understanding.**
+
 # Pre-installation steps
 
 Before starting the installation, add the eslint configuration to your pterodactyl
